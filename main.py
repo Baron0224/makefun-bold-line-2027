@@ -13,7 +13,7 @@ import os
 
 LINE = "By 2027, your AI agent will negotiate your salary, trade memecoins while you sleep, and still blame the Wi-Fi when it loses — the future is automated, just not accountable."
 MAX_LEN = 200
-DESTINATION = "/output/entry.txt"
+DESTINATION = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output") + "/entry.txt"
 
 
 def main():
@@ -24,9 +24,11 @@ def main():
     os.makedirs(os.path.dirname(DESTINATION), exist_ok=True)
     fd = os.open(DESTINATION, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o644)
     try:
-        os.write(fd, payload)
+        written = os.write(fd, payload)
     finally:
         os.close(fd)
+    if written != len(payload):
+        raise SystemExit("partial write: %d of %d bytes" % (written, len(payload)))
     print("bold line saved to %s, %d characters" % (DESTINATION, chars))
 
 
